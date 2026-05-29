@@ -1,0 +1,23 @@
+{
+  "model_paths": {
+    "visual_model": "",
+    "audio_model": "",
+    "multimodal_model": ""
+  },
+  "processing": {
+    "max_frames": 300,
+    "frame_size": [224, 224],
+    "audio_sample_rate": 16000
+  },
+  "inference": {
+    "batch_size": 1,
+    "generate_explanations": true,
+    "save_explanations": false
+  },
+  "device": "auto",
+  "explainability": {
+    "gradcam_target_layer": "visual_encoder.backbone.global_pool",
+    "lime_num_features": 50,
+    "visualization_save_dir": "explanations"
+  }
+}

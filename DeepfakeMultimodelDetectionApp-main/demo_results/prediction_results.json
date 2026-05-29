@@ -1,0 +1,12 @@
+{
+  "video_path": "demo_dataset\\sample_video_1.mp4",
+  "predicted_class": 1,
+  "class_name": "Deepfake",
+  "confidence": 0.529863178730011,
+  "prediction_probabilities": {
+    "real": 0.4701367914676666,
+    "deepfake": 0.529863178730011
+  },
+  "timestamp": "2025-10-25T00:18:29.222410",
+  "explanations": null
+}

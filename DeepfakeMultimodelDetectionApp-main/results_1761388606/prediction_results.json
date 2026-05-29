@@ -1,0 +1,14 @@
+{
+  "video_path": "C:\\Users\\HP\\AppData\\Local\\Temp\\tmpbf47ho9f.mp4",
+  "predicted_class": 0,
+  "class_name": "Real",
+  "confidence": 0.5656658411026001,
+  "prediction_probabilities": {
+    "real": 0.5656658411026001,
+    "deepfake": 0.4343341290950775
+  },
+  "timestamp": "2025-10-25T16:09:39.492731",
+  "explanations": {
+    "visual": {
+      "heatmaps": {
+        "0": 

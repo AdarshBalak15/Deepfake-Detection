@@ -1,0 +1,12 @@
+{
+  "video_path": "C:\\Users\\HP\\AppData\\Local\\Temp\\tmphkcycr2p.mp4",
+  "predicted_class": 0,
+  "class_name": "Real",
+  "confidence": 0.5292958617210388,
+  "prediction_probabilities": {
+    "real": 0.5292958617210388,
+    "deepfake": 0.4707041382789612
+  },
+  "timestamp": "2025-10-25T00:23:23.400805",
+  "explanations": null
+}

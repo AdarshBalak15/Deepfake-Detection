@@ -1,0 +1,30 @@
+TARGETED DEEPFAKE DETECTION ANALYSIS
+==================================================
+
+PREDICTION: Deepfake
+Confidence: 52.10%
+
+VIDEO ANALYSIS:
+  Resolution: 1920x1080
+  FPS: 24.00
+  Total Frames: 221
+
+VISUAL ANALYSIS:
+  Frames analyzed: 10
+  Suspicious frames found: 10
+  Most suspicious frames with targeted areas:
+    Frame 0: score=0.646, area_ratio=0.156
+    Frame 5: score=0.646, area_ratio=0.156
+    Frame 10: score=0.646, area_ratio=0.156
+    Frame 15: score=0.646, area_ratio=0.156
+    Frame 20: score=0.646, area_ratio=0.156
+
+AUDIO ANALYSIS:
+  Mel spectrogram manipulation regions: 0
+  MFCC manipulation regions: 1
+  Total manipulation areas: 1
+
+OVERALL ASSESSMENT:
+  SUSPICIOUS: Targeted areas of potential manipulation detected
+  - Visual artifacts found in specific facial regions
+  - Audio manipulation detected in spectrogram
