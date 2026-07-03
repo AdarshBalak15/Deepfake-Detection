@@ -47,7 +47,18 @@ class FastGradCAM:
             
             # Forward pass
             input_tensor.requires_grad_(True)
-            output = self.model(input_tensor)
+            model_output = self.model(input_tensor)
+            
+            # Handle different output formats
+            if isinstance(model_output, dict):
+                if 'visual_logits' in model_output:
+                    output = model_output['visual_logits']
+                elif 'logits' in model_output:
+                    output = model_output['logits']
+                else:
+                    output = list(model_output.values())[0]
+            else:
+                output = model_output
             
             if class_idx is None:
                 class_idx = output.argmax(dim=1).item()
@@ -98,8 +109,8 @@ class FastLIME:
         """Fast audio explanation using variance analysis"""
         try:
             # Convert to numpy
-            mel_np = mel_spec.squeeze().numpy()
-            mfcc_np = mfcc.squeeze().numpy()
+            mel_np = mel_spec.squeeze().detach().cpu().numpy()
+            mfcc_np = mfcc.squeeze().detach().cpu().numpy()
             
             # Calculate importance based on variance
             mel_importance = np.var(mel_np, axis=1, keepdims=True)
@@ -123,8 +134,8 @@ class FastLIME:
             return {
                 'mel_importance': np.zeros(128),
                 'mfcc_importance': np.zeros(13),
-                'mel_spectrogram': mel_spec.squeeze().numpy(),
-                'mfcc': mfcc.squeeze().numpy()
+                'mel_spectrogram': mel_spec.squeeze().detach().cpu().numpy(),
+                'mfcc': mfcc.squeeze().detach().cpu().numpy()
             }
 
 class FastVideoProcessor:

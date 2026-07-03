@@ -77,7 +77,18 @@ class TargetedGradCAM:
             
             # Forward pass
             input_tensor.requires_grad_(True)
-            output = self.model(input_tensor)
+            model_output = self.model(input_tensor)
+            
+            # Handle different output formats
+            if isinstance(model_output, dict):
+                if 'visual_logits' in model_output:
+                    output = model_output['visual_logits']
+                elif 'logits' in model_output:
+                    output = model_output['logits']
+                else:
+                    output = list(model_output.values())[0]
+            else:
+                output = model_output
             
             if class_idx is None:
                 class_idx = output.argmax(dim=1).item()
@@ -212,7 +223,7 @@ class TargetedGradCAM:
         """Create a synthetic heatmap when GradCAM fails"""
         try:
             # Get the input frame
-            frame = input_tensor.squeeze().cpu().numpy()
+            frame = input_tensor.squeeze().detach().cpu().numpy()
             if len(frame.shape) == 4:  # (1, C, H, W)
                 frame = frame[0]
             if len(frame.shape) == 3:  # (C, H, W)
@@ -292,8 +303,8 @@ class TargetedLIME:
         """Explain audio features with targeted highlighting"""
         try:
             # Convert to numpy
-            mel_np = mel_spec.squeeze().numpy()
-            mfcc_np = mfcc.squeeze().numpy()
+            mel_np = mel_spec.squeeze().detach().cpu().numpy()
+            mfcc_np = mfcc.squeeze().detach().cpu().numpy()
             
             # Get original prediction
             with torch.no_grad():
@@ -395,10 +406,10 @@ class TargetedLIME:
     def _create_dummy_explanation(self, mel_spec: torch.Tensor, mfcc: torch.Tensor) -> Dict[str, Any]:
         """Create dummy explanation when LIME fails"""
         return {
-            'mel_spectrogram': mel_spec.squeeze().numpy(),
-            'mfcc': mfcc.squeeze().numpy(),
-            'mel_highlighted': np.zeros_like(mel_spec.squeeze().numpy()),
-            'mfcc_highlighted': np.zeros_like(mfcc.squeeze().numpy()),
+            'mel_spectrogram': mel_spec.squeeze().detach().cpu().numpy(),
+            'mfcc': mfcc.squeeze().detach().cpu().numpy(),
+            'mel_highlighted': np.zeros_like(mel_spec.squeeze().detach().cpu().numpy()),
+            'mfcc_highlighted': np.zeros_like(mfcc.squeeze().detach().cpu().numpy()),
             'manipulation_regions': {'mel': [], 'mfcc': []},
             'original_prediction': {
                 'class': 0,
@@ -744,10 +755,10 @@ class TargetedExplainability:
             print(f"Targeted audio explanation failed: {e}")
             return {
                 'lime_results': {
-                    'mel_spectrogram': mel_spec.squeeze().numpy(),
-                    'mfcc': mfcc.squeeze().numpy(),
-                    'mel_highlighted': np.zeros_like(mel_spec.squeeze().numpy()),
-                    'mfcc_highlighted': np.zeros_like(mfcc.squeeze().numpy()),
+                    'mel_spectrogram': mel_spec.squeeze().detach().cpu().numpy(),
+                    'mfcc': mfcc.squeeze().detach().cpu().numpy(),
+                    'mel_highlighted': np.zeros_like(mel_spec.squeeze().detach().cpu().numpy()),
+                    'mfcc_highlighted': np.zeros_like(mfcc.squeeze().detach().cpu().numpy()),
                     'manipulation_regions': {'mel': [], 'mfcc': []},
                     'original_prediction': {'class': 0, 'confidence': 0.5, 'class_name': 'Unknown'}
                 },

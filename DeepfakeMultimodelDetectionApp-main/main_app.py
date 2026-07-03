@@ -167,20 +167,40 @@ def display_explanations(explanations: Dict[str, Any]):
         visual_explanations = explanations['visual']
         
         if visual_explanations:
-            st.info(f"Analyzed {len(visual_explanations)} frames for visual artifacts")
+            heatmaps = {}
+            if isinstance(visual_explanations, dict):
+                if 'targeted_heatmaps' in visual_explanations:
+                    heatmaps = visual_explanations['targeted_heatmaps']
+                elif 'heatmaps' in visual_explanations:
+                    heatmaps = visual_explanations['heatmaps']
+                else:
+                    is_flat = True
+                    for k in visual_explanations.keys():
+                        try:
+                            int(k)
+                        except ValueError:
+                            is_flat = False
+                            break
+                    if is_flat:
+                        heatmaps = visual_explanations
             
-            # Display frame explanations
-            for frame_idx, heatmap in visual_explanations.items():
-                st.write(f"**Frame {frame_idx}:**")
+            if heatmaps:
+                st.info(f"Analyzed {len(heatmaps)} frames for visual artifacts")
                 
-                # Create heatmap visualization
-                fig = px.imshow(heatmap, color_continuous_scale='hot')
-                fig.update_layout(
-                    title=f"Heatmap for Frame {frame_idx}",
-                    width=400,
-                    height=300
-                )
-                st.plotly_chart(fig, use_container_width=True)
+                # Display frame explanations
+                for frame_idx, heatmap in heatmaps.items():
+                    st.write(f"**Frame {frame_idx}:**")
+                    
+                    # Create heatmap visualization
+                    fig = px.imshow(heatmap, color_continuous_scale='hot')
+                    fig.update_layout(
+                        title=f"Heatmap for Frame {frame_idx}",
+                        width=400,
+                        height=300
+                    )
+                    st.plotly_chart(fig, use_container_width=True)
+            else:
+                st.warning("No visual heatmaps found in the explanation results")
     
     # Audio explanations
     if 'audio' in explanations:
@@ -190,21 +210,63 @@ def display_explanations(explanations: Dict[str, Any]):
         if audio_explanations:
             st.info("Audio features analyzed using LIME")
             
-            # Display feature importance
-            mel_importance = audio_explanations.get('mel_importance', [])
-            mfcc_importance = audio_explanations.get('mfcc_importance', [])
+            # Extract importances, supporting both formats (flat or nested in 'lime_results')
+            mel_importance = []
+            mfcc_importance = []
+            
+            if isinstance(audio_explanations, dict):
+                mel_importance = audio_explanations.get('mel_importance', [])
+                mfcc_importance = audio_explanations.get('mfcc_importance', [])
+                
+                # If not found, try nested lime_results structure (e.g. from targeted/working explainers)
+                if not mel_importance and 'lime_results' in audio_explanations:
+                    lime = audio_explanations['lime_results']
+                    if isinstance(lime, dict):
+                        mel_importance = lime.get('mel_importance', [])
+                        mfcc_importance = lime.get('mfcc_importance', [])
+                        
+                        # Fallback: compute average highlights per frequency bin/coefficient
+                        if (mel_importance is None or len(mel_importance) == 0) and 'mel_highlighted' in lime:
+                            mel_high = lime['mel_highlighted']
+                            if isinstance(mel_high, list):
+                                mel_high = np.array(mel_high)
+                            if isinstance(mel_high, np.ndarray) and len(mel_high.shape) > 0:
+                                avg_imp = np.mean(mel_high, axis=1) if len(mel_high.shape) > 1 else mel_high
+                                mel_importance = [(f"Bin {i}", float(val)) for i, val in enumerate(avg_imp)]
+                        
+                        if (mfcc_importance is None or len(mfcc_importance) == 0) and 'mfcc_highlighted' in lime:
+                            mfcc_high = lime['mfcc_highlighted']
+                            if isinstance(mfcc_high, list):
+                                mfcc_high = np.array(mfcc_high)
+                            if isinstance(mfcc_high, np.ndarray) and len(mfcc_high.shape) > 0:
+                                avg_imp = np.mean(mfcc_high, axis=1) if len(mfcc_high.shape) > 1 else mfcc_high
+                                mfcc_importance = [(f"Coeff {i}", float(val)) for i, val in enumerate(avg_imp)]
             
             if mel_importance:
                 st.write("**Mel Spectrogram Feature Importance:**")
-                mel_data = [(item[0], abs(item[1])) for item in mel_importance[:10]]
-                mel_df = pd.DataFrame(mel_data, columns=['Feature', 'Importance'])
-                st.bar_chart(mel_df.set_index('Feature'))
+                if isinstance(mel_importance, list):
+                    if mel_importance and isinstance(mel_importance[0], (list, tuple)):
+                        mel_data = [(str(item[0]), abs(float(item[1]))) for item in mel_importance[:10]]
+                    else:
+                        mel_data = [(f"Bin {i}", abs(float(val))) for i, val in enumerate(mel_importance[:10])]
+                else:
+                    mel_data = []
+                if mel_data:
+                    mel_df = pd.DataFrame(mel_data, columns=['Feature', 'Importance'])
+                    st.bar_chart(mel_df.set_index('Feature'))
             
             if mfcc_importance:
                 st.write("**MFCC Feature Importance:**")
-                mfcc_data = [(item[0], abs(item[1])) for item in mfcc_importance[:10]]
-                mfcc_df = pd.DataFrame(mfcc_data, columns=['Feature', 'Importance'])
-                st.bar_chart(mfcc_df.set_index('Feature'))
+                if isinstance(mfcc_importance, list):
+                    if mfcc_importance and isinstance(mfcc_importance[0], (list, tuple)):
+                        mfcc_data = [(str(item[0]), abs(float(item[1]))) for item in mfcc_importance[:10]]
+                    else:
+                        mfcc_data = [(f"Coeff {i}", abs(float(val))) for i, val in enumerate(mfcc_importance[:10])]
+                else:
+                    mfcc_data = []
+                if mfcc_data:
+                    mfcc_df = pd.DataFrame(mfcc_data, columns=['Feature', 'Importance'])
+                    st.bar_chart(mfcc_df.set_index('Feature'))
 
 def main():
     """Main application"""

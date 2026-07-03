@@ -364,6 +364,9 @@ class InferenceEngine:
                     logger.warning(f"All explanation methods failed: {e2}")
                     results['explanations'] = None
         
+        # Clean results for JSON serialization and general returns
+        results = self._clean_results_for_json(results)
+
         # Save results if requested
         if save_explanations and output_dir:
             self._save_results(results, output_dir)
@@ -374,71 +377,41 @@ class InferenceEngine:
         """Save prediction results"""
         os.makedirs(output_dir, exist_ok=True)
         
-        # Clean results for JSON serialization
-        clean_results = self._clean_results_for_json(results)
-        
         # Save JSON results
         results_file = os.path.join(output_dir, 'prediction_results.json')
         with open(results_file, 'w') as f:
-            json.dump(clean_results, f, indent=2)
+            json.dump(results, f, indent=2)
         
         logger.info(f"Results saved to {output_dir}")
     
     def _clean_results_for_json(self, results: Dict[str, Any]) -> Dict[str, Any]:
         """Clean results to make them JSON serializable"""
-        clean_results = {}
-        
-        for key, value in results.items():
-            if key == 'explanations' and value is not None:
-                # Clean explanations data
-                clean_explanations = {}
-                if 'visual' in value and value['visual'] is not None:
-                    # Convert numpy arrays to lists
-                    clean_visual = {}
-                    if 'heatmaps' in value['visual']:
-                        for frame_idx, heatmap in value['visual']['heatmaps'].items():
-                            if isinstance(heatmap, np.ndarray):
-                                clean_visual[str(frame_idx)] = heatmap.tolist()
-                            else:
-                                clean_visual[str(frame_idx)] = heatmap
-                    clean_explanations['visual'] = clean_visual
-                
-                if 'audio' in value and value['audio'] is not None:
-                    # Convert numpy arrays to lists
-                    clean_audio = {}
-                    for audio_key, audio_value in value['audio'].items():
-                        if isinstance(audio_value, np.ndarray):
-                            clean_audio[audio_key] = audio_value.tolist()
-                        elif isinstance(audio_value, dict):
-                            clean_audio[audio_key] = self._clean_dict_for_json(audio_value)
-                        else:
-                            clean_audio[audio_key] = audio_value
-                    clean_explanations['audio'] = clean_audio
-                
-                if 'prediction' in value:
-                    clean_explanations['prediction'] = value['prediction']
-                
-                clean_results[key] = clean_explanations
-            elif isinstance(value, np.ndarray):
-                clean_results[key] = value.tolist()
-            elif isinstance(value, dict):
-                clean_results[key] = self._clean_results_for_json(value)
-            else:
-                clean_results[key] = value
-        
-        return clean_results
-    
-    def _clean_dict_for_json(self, data: Dict[str, Any]) -> Dict[str, Any]:
-        """Clean dictionary for JSON serialization"""
-        clean_data = {}
-        for key, value in data.items():
-            if isinstance(value, np.ndarray):
-                clean_data[key] = value.tolist()
-            elif isinstance(value, dict):
-                clean_data[key] = self._clean_dict_for_json(value)
-            else:
-                clean_data[key] = value
-        return clean_data
+        return self._clean_for_json(results)
+
+    def _clean_for_json(self, obj: Any) -> Any:
+        """Recursively clean objects to make them JSON serializable"""
+        if isinstance(obj, dict):
+            return {str(k): self._clean_for_json(v) for k, v in obj.items()}
+        elif isinstance(obj, (list, tuple)):
+            return [self._clean_for_json(x) for x in obj]
+        elif isinstance(obj, np.ndarray):
+            return self._clean_for_json(obj.tolist())
+        elif isinstance(obj, torch.Tensor):
+            return self._clean_for_json(obj.detach().cpu().numpy())
+        elif isinstance(obj, (np.floating, np.float32, np.float64)):
+            return float(obj)
+        elif isinstance(obj, (np.integer, np.int32, np.int64)):
+            return int(obj)
+        elif isinstance(obj, np.bool_):
+            return bool(obj)
+        elif isinstance(obj, (float, int, str, bool)) or obj is None:
+            return obj
+        else:
+            try:
+                json.dumps(obj)
+                return obj
+            except TypeError:
+                return str(obj)
 
 class ConfigManager:
     """Manages configuration files"""
