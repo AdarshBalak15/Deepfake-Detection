@@ -1,0 +1,24 @@
+{
+  "model_paths": {
+    "visual_model": "models/checkpoints/visual_model.pth",
+    "audio_model": "models/checkpoints/audio_model.pth",
+    "multimodal_model": "models/checkpoints/fusion_model.pth"
+  },
+  "processing": {
+    "max_frames": 300,
+    "frame_size": [224, 224],
+    "audio_sample_rate": 16000
+  },
+  "inference": {
+    "batch_size": 1,
+    "generate_explanations": true,
+    "save_explanations": true,
+    "output_dir": "outputs"
+  },
+  "device": "auto",
+  "explainability": {
+    "gradcam_target_layer": "visual_encoder.backbone.global_pool",
+    "lime_num_features": 50,
+    "visualization_save_dir": "outputs/heatmaps"
+  }
+}

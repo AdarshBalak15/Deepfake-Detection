@@ -1,0 +1,22 @@
+# Model Architectures Configuration
+
+# Visual Model Configuration
+VISUAL_MODEL_NAME = 'efficientnetv2_rw_s'
+VISUAL_PRETRAINED = True
+VISUAL_NUM_CLASSES = 2
+VISUAL_DROPOUT_RATE = 0.3
+
+# Audio Model Configuration
+AUDIO_MEL_BINS = 128
+AUDIO_HOP_LENGTH = 512
+AUDIO_N_FFT = 2048
+AUDIO_NUM_CLASSES = 2
+AUDIO_DROPOUT_RATE = 0.3
+
+# Fusion Model Configuration
+FUSION_VISUAL_DIM = 512
+FUSION_AUDIO_DIM = 512
+FUSION_D_MODEL = 512
+FUSION_NUM_HEADS = 8
+FUSION_NUM_LAYERS = 6
+FUSION_DROPOUT = 0.1
