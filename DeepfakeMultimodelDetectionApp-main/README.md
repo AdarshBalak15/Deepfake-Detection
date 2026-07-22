@@ -40,9 +40,3 @@ python run.py --ui
 ```bash
 python run.py --cli predict demo_dataset/vid-1.mp4
 ```
-
-### 3. Run Reorganized Verification Test Suite
-```bash
-python -X utf8 run.py --test
-```
-*(Note: Use `-X utf8` flag on Windows to prevent console emoji encoding errors)*
